@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ticket Flow"
+  short_description: "Track existing draft PRs through dependency gates"
+  default_prompt: "Use $ticket-flow with these existing draft PR URLs to track their dependency DAG, reviews, and deployments."

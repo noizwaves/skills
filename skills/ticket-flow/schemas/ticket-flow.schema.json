@@ -1,0 +1,1147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ticket Flow v1",
+  "$ref": "#/$defs/state",
+  "$defs": {
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lifecycle",
+        "isDraft",
+        "baseBranch",
+        "mergeability",
+        "headSha",
+        "mergeSha",
+        "ci",
+        "review",
+        "evidenceUrls"
+      ],
+      "properties": {
+        "lifecycle": {
+          "enum": [
+            "open",
+            "closed",
+            "merged"
+          ]
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mergeability": {
+          "enum": [
+            "unknown",
+            "clean",
+            "conflicting"
+          ]
+        },
+        "headSha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "mergeSha": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "headSha"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "unknown",
+                "running",
+                "passing",
+                "failing"
+              ]
+            },
+            "headSha": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "headSha"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "unknown",
+                "pending",
+                "approved",
+                "changes_requested"
+              ]
+            },
+            "headSha": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "evidenceUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "targetConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "environment",
+        "locator",
+        "verification",
+        "releaseTag"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "kind": {
+          "enum": [
+            "spacelift",
+            "github_release",
+            "buildkite",
+            "custom"
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "releaseTag": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "pipeline",
+        "url",
+        "commitSha",
+        "state",
+        "blocked",
+        "triggeredBuildIds",
+        "triggersResolved"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pipeline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "commitSha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "triggeredBuildIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "triggersResolved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "deploymentObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetId",
+        "status",
+        "commitSha",
+        "runId",
+        "runType",
+        "rawStatus",
+        "evidenceUrls",
+        "correlation",
+        "release",
+        "builds",
+        "confirmationAction",
+        "note"
+      ],
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "confirmation_required",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "commitSha": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runType": {
+          "anyOf": [
+            {
+              "enum": [
+                "tracked",
+                "proposed",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "minItems": 0
+        },
+        "correlation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "evidenceUrls"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "unknown",
+                "exact",
+                "verified_descendant"
+              ]
+            },
+            "evidenceUrls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "minItems": 0
+            }
+          }
+        },
+        "release": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tag",
+                "isDraft",
+                "publishedAt"
+              ],
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "isDraft": {
+                  "type": "boolean"
+                },
+                "publishedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "builds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/build"
+          },
+          "minItems": 0
+        },
+        "confirmationAction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream",
+        "downstream",
+        "type",
+        "reason"
+      ],
+      "properties": {
+        "upstream": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+        },
+        "downstream": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+        },
+        "type": {
+          "enum": [
+            "merge",
+            "deploy"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "prConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "mergeBranch",
+        "deployment"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mergeBranch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deployment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "targets"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "required"
+              ]
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/targetConfig"
+              },
+              "minItems": 0
+            }
+          }
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "pullRequests",
+        "dependencies"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "pullRequests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prConfig"
+          },
+          "minItems": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependency"
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "observedAt",
+        "pullRequests"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "pullRequests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "github",
+              "error",
+              "deployments"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+              },
+              "github": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/github"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deployments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/deploymentObservation"
+                },
+                "minItems": 0
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automationId",
+        "monitorStatus",
+        "reviewRoutes",
+        "messages"
+      ],
+      "properties": {
+        "automationId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monitorStatus": {
+          "enum": [
+            "inactive",
+            "active",
+            "unavailable"
+          ]
+        },
+        "reviewRoutes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "prId",
+              "teamSlug",
+              "channelId",
+              "evidenceUrls"
+            ],
+            "properties": {
+              "prId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+              },
+              "teamSlug": {
+                "type": "string",
+                "minLength": 1
+              },
+              "channelId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidenceUrls": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "minItems": 0
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "kind",
+              "status",
+              "destination",
+              "body",
+              "url",
+              "updatedAt"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "slack",
+                  "codex"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "sent",
+                  "uncertain"
+                ]
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "environment",
+        "locator",
+        "verification",
+        "releaseTag",
+        "observation",
+        "observedAt",
+        "missingRunSince",
+        "missingRunChecks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "kind": {
+          "enum": [
+            "spacelift",
+            "github_release",
+            "buildkite",
+            "custom"
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "releaseTag": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/deploymentObservation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missingRunSince": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missingRunChecks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "pr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "title",
+        "mergeBranch",
+        "state",
+        "github",
+        "observedAt",
+        "observationError",
+        "deployment",
+        "mergeGate",
+        "mergeReady"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mergeBranch": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "Drafted",
+            "RunningCI",
+            "PassingCI",
+            "FailingCI",
+            "ReadyForReview",
+            "Reviewed",
+            "Merged",
+            "ConfirmationRequired",
+            "Deployed"
+          ]
+        },
+        "github": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/github"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observationError": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deployment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "targets"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "unconfigured",
+                "none",
+                "required"
+              ]
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/target"
+              },
+              "minItems": 0
+            }
+          }
+        },
+        "mergeGate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "satisfied",
+            "blockers"
+          ],
+          "properties": {
+            "satisfied": {
+              "type": "boolean"
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "upstream",
+                  "type"
+                ],
+                "properties": {
+                  "upstream": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+                  },
+                  "type": {
+                    "enum": [
+                      "merge",
+                      "deploy"
+                    ]
+                  }
+                }
+              },
+              "minItems": 0
+            }
+          }
+        },
+        "mergeReady": {
+          "type": "boolean"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "flowId",
+        "chatId",
+        "ticketUrl",
+        "createdAt",
+        "updatedAt",
+        "lastCheckedAt",
+        "revision",
+        "configured",
+        "status",
+        "cadenceSeconds",
+        "pullRequests",
+        "dependencies",
+        "coordination"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "flowId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ticketUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "lastCheckedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused",
+            "cancelled",
+            "complete"
+          ]
+        },
+        "cadenceSeconds": {
+          "const": 900
+        },
+        "pullRequests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pr"
+          },
+          "minItems": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependency"
+          },
+          "minItems": 0
+        },
+        "coordination": {
+          "$ref": "#/$defs/coordination"
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "flowId",
+        "revision",
+        "changes",
+        "actions"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "flowId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "before",
+              "after"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "before": {},
+              "after": {}
+            }
+          },
+          "minItems": 0
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "kind",
+              "prId",
+              "targetId",
+              "message"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "configure",
+                  "observe",
+                  "ci",
+                  "changes_requested",
+                  "closed",
+                  "review",
+                  "merge",
+                  "confirm",
+                  "deployment",
+                  "missing_run",
+                  "dependency"
+                ]
+              },
+              "prId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9][0-9]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "targetId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    }
+  }
+}
