@@ -1,6 +1,7 @@
 ---
-name: root-cause
+name: investigate
 description: Investigate the root cause of a problem, error, incident, or failed build from a concrete link or vague description. Correlate observed system behavior with code across service boundaries, test competing hypotheses, and produce a sourced causal analysis and timeline.
+disable-model-invocation: true
 ---
 
 # Root Cause Investigation
