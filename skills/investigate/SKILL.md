@@ -1,101 +1,49 @@
 ---
 name: investigate
-description: Investigate the root cause of a problem, error, incident, or failed build from a concrete link or vague description. Correlate observed system behavior with code across service boundaries, test competing hypotheses, and produce a sourced causal analysis and timeline.
+description: Deeply investigate a failing system from a snippet, error, logs, link, or description. Trace problems across repositories to their root cause, then share an evidence-backed hypothesis and what fixing it would involve. Research only; do not implement changes.
 disable-model-invocation: true
 ---
 
-# Root Cause Investigation
+# Investigate
 
-Find the causal mechanism behind the reported behavior. Treat the user's
-description and any initial diagnosis as leads to verify.
+Deeply investigate the reported failure and explain the causal chain from symptom
+to root cause. Treat the supplied snippet and any initial diagnosis as leads to
+verify, not conclusions.
 
-## Establish what happened
+## Research only
 
-- Open supplied links and inspect the underlying records. For a vague report,
-  search available systems to identify the affected service, environment, time
-  window, and concrete symptom. Ask for missing context only when it prevents
-  useful progress; continue independent investigation while awaiting it.
-- Use available integrations and repository access. Prefer direct operational
-  evidence: Buildkite builds, jobs, and logs; Datadog logs, metrics, traces, and
-  events; deployment records; and the code and configuration actually running.
-- Record exact errors, timestamps and timezones, build/job IDs, commit SHAs,
-  deployed versions, request/trace IDs, and affected resources as available.
-  Compare failing behavior with a nearby successful run or healthy population.
-  Distinguish the initiating failure from downstream errors and retry noise.
+Inspect code, configuration, logs, traces, metrics, and deployment records. Do not
+edit source files, implement fixes, change configuration or data, retry jobs, or
+perform operational actions. Cloning repositories for inspection is allowed.
 
-## Follow the causal chain
+## Follow the evidence
 
-- Work backward from the observed failure through callers, dependencies,
-  queues, workers, databases, infrastructure, and external services as the
-  evidence warrants. Do not stop at a service boundary, error wrapper, or the
+- Establish the actual failure, expected behavior, affected scope, and relevant
+  environment and time window. Ask for missing context only when it blocks useful
+  progress.
+- Trace each problem through callers, dependencies, infrastructure, and external
+  services until its underlying cause is understood. Separate initiating failures
+  from downstream symptoms; do not stop at an error wrapper, system boundary, or
   first plausible explanation.
-- Explore the codebases of other implicated systems. Follow request payloads,
-  interfaces, configuration, ownership, and execution paths across repositories.
-  Inspect the revision used by the affected build or deployment; current code
-  alone does not establish historical behavior.
-- Correlate systems using shared identifiers and event times. Check clock
-  differences, ingestion delay, sampling, aggregation, and timezone conversion
-  before treating nearby events as related.
-- Use documentation and tickets to understand intended behavior and find leads;
-  verify their explanations against actual system behavior and relevant code.
-- Keep investigation observational unless the user has authorized changes or
-  operational actions. Do not retry production jobs or change system state just
-  to test a theory without that authorization.
+- Follow payloads, configuration, and execution paths across repositories. Clone
+  additional repositories into `~/workspace` when required. Inspect the revision
+  used by the failing build or deployment rather than assuming current code
+  explains historical behavior.
+- Correlate runtime evidence with code using identifiers, versions, and event
+  times. Compare failing cases with successful ones, and check query scope and
+  sampling before interpreting missing results.
+- Test competing explanations against the evidence, including observations that
+  could disprove the leading hypothesis. Verify that the proposed cause explains
+  the timing, symptom, and affected scope. Continue until the causal chain is
+  supported and credible alternatives have been checked, or evidence or access
+  prevents further progress.
 
-## Double-check hypotheses
+## Share the conclusion
 
-- Maintain competing explanations with supporting evidence, contradicting
-  evidence, and the next observation that would distinguish them. Seek evidence
-  that could disprove the leading explanation.
-- For each causal conclusion, cross-check the mechanism against an independent
-  observation or a safe reproduction when feasible: for example, connect an
-  executed code path to a runtime trace, or a configuration change to both the
-  deployed version and the resulting metric/log behavior. Two views of the same
-  log are not independent confirmation.
-- Verify that the proposed cause precedes the effect and explains the specific
-  symptom, affected scope, and successful comparisons. A coincident deployment
-  or correlated metric is a lead, not proof of causation. Distinguish a trigger,
-  the underlying failure mechanism, and contributing conditions.
-- Before claiming missing activity, verify query filters, environment, time
-  range, retention, and sampling. Absence from a search alone does not prove an
-  event never happened.
-- Continue until the causal chain is supported and credible alternatives have
-  been checked. If access or evidence prevents further progress, state that the
-  root cause is not established, label any leading hypothesis and its confidence,
-  and identify the missing evidence and next discriminating check. Never convert
-  uncertainty into a definitive diagnosis to fill the report.
+Give a succinct, clear hypothesis explaining the problems and their root cause,
+with links to the decisive runtime evidence and relevant code. Distinguish facts
+from inferences and state confidence and unresolved gaps; if the root cause is
+not established, say so and identify the next check needed.
 
-## Evidence and final report
-
-Every factual statement in the report must include an adjacent Markdown link to
-its source of truth. This applies to the root cause, every contributing factor,
-every timeline event, and any additional factual analysis.
-
-- Prefer direct build/job permalinks, specific log/trace/event links, metric
-  queries with explicit filters and time ranges, and repository permalinks pinned
-  to the relevant commit and lines. A system homepage or search landing page is
-  not supporting evidence.
-- Link both runtime evidence and code/configuration when the claim connects
-  observed behavior to an implementation mechanism. Ensure the linked evidence
-  supports the entire statement; split claims when their sources differ.
-- Distinguish observed facts from inferences. Label inferences and link the
-  observations supporting them. Do not fabricate URLs, citations, events, or
-  certainty. If a source has no shareable permalink, explain that limitation
-  rather than presenting its claim as fully sourced.
-- Order timeline events chronologically using human-readable dates, times, and
-  an explicit timezone, such as `October 15, 2026, 9:42:18 AM MDT (UTC−06:00)`.
-  Use event time rather than ingestion time, and mark approximate times. Include
-  recovery or mitigation only when observed.
-
-Use this structure for the final analysis. Replace the placeholders with sourced
-findings; use `None established` for contributing factors when appropriate.
-
-```markdown
-Root cause: <causal mechanism, or not established with the evidence gap> [Evidence](<source URL>)
-
-Contributing factors:
-1. <factor and how it contributed> [Evidence](<source URL>)
-
-Timeline:
-- <human-readable timestamp with timezone> <event> [Evidence](<source URL>)
-```
+Explain what fixing the root cause would involve: where the change belongs, why
+it addresses the cause, and how to verify it. Propose the fix without making it.
