@@ -16,6 +16,16 @@ Inspect code, configuration, logs, traces, metrics, and deployment records. Do n
 edit source files, implement fixes, change configuration or data, retry jobs, or
 perform operational actions. Cloning repositories for inspection is allowed.
 
+## Evidence sources
+
+- **Datadog:** Use the MCP and `pup` CLI to investigate logs and metrics.
+- **AWS:** Use read-only AWS CLI commands with an explicit `--profile`, limited
+  to these profiles:
+  - `atlas.gusto-cicd-buildkite-compute-sandbox.read`
+  - `atlas.gusto-cicd-buildkite-compute-default.read`
+  - `gusto-main.gusto-main.buildstabilityprodinfra`
+- **Switchboard:** Use the MCP to inspect deployments.
+
 ## Follow the evidence
 
 - Establish the actual failure, expected behavior, affected scope, and relevant
