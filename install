@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
+for tool in make stow; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    printf 'Missing dependency: %s. Install GNU Make and GNU Stow, then rerun ./install.\n' "$tool" >&2
+    exit 1
+  fi
+done
+
+exec make all "$@"
