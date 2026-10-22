@@ -1,7 +1,7 @@
-# Work dotfiles
+# Skills
 
-A small set of work-specific dotfiles, managed with Make and GNU Stow alongside
-`../dotfiles`.
+Agent skills and shared workspace instructions for work. Make and GNU Stow
+install the workspace instructions, and the skill linker installs the skills.
 
 ## Install
 
@@ -20,10 +20,8 @@ Each top-level directory except `skills/` is a Stow package whose contents mirro
 For example, `workspace/workspace/AGENTS.md` installs at
 `~/workspace/AGENTS.md`. Names prefixed with `dot-` install with a leading dot.
 
-Move selected work-specific files from `../dotfiles` into packages here.
-Remove their old Stow links with `make delete` in `../dotfiles` before moving
-them, then run `make all` in both repositories. Each destination should be owned
-by only one repository; Stow reports conflicts with existing files or links.
+Each destination should be owned by only one repository. Stow reports
+conflicts with existing files or links.
 
 ## Agent skills
 
@@ -32,14 +30,14 @@ directory into both `~/.claude/skills/` and `~/.agents/skills/`, pointing direct
 to this repo. Other installed skills can coexist with these links.
 
 To link only skills, run `./link-agent-skills`. An optional argument selects a
-different home directory: `./link-agent-skills /tmp/dotfiles-work-home`.
+different home directory: `./link-agent-skills /tmp/skills-home`.
 Existing files and directories with the same skill name cause an error; existing
 symlinks are updated. `make delete` removes only the Stow-managed links.
 
 To preview installation in a temporary home directory:
 
 ```sh
-mkdir -p /tmp/dotfiles-work-home
-./install TARGET=/tmp/dotfiles-work-home
-make delete TARGET=/tmp/dotfiles-work-home
+mkdir -p /tmp/skills-home
+./install TARGET=/tmp/skills-home
+make delete TARGET=/tmp/skills-home
 ```
