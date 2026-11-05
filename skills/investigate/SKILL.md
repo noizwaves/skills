@@ -25,12 +25,23 @@ perform operational actions. Cloning repositories for inspection is allowed.
   - `atlas.gusto-cicd-buildkite-compute-default.read`
   - `gusto-main.gusto-main.buildstabilityprodinfra`
 - **Switchboard:** Use the MCP to inspect deployments.
+- **Upstream status pages:** Check official status pages for services in the
+  failing dependency path, such as [GitHub](https://www.githubstatus.com/) and
+  [Buildkite](https://www.buildkitestatus.com/). Discover the equivalent page for
+  other providers as needed.
 
 ## Follow the evidence
 
 - Establish the actual failure, expected behavior, affected scope, and relevant
   environment and time window. Ask for missing context only when it blocks useful
   progress.
+- Check upstream incident history for that time window early in the investigation,
+  even if the service is currently operational. Read relevant incident details
+  and updates; compare impact and recovery times, affected components, and regions
+  with the observed failures, accounting for time zones. Link matching incidents
+  as evidence, and verify the causal connection with runtime evidence. An overlap
+  alone does not establish causation; an absent incident report does not rule out
+  an upstream failure.
 - Trace each problem through callers, dependencies, infrastructure, and external
   services until its underlying cause is understood. Separate initiating failures
   from downstream symptoms; do not stop at an error wrapper, system boundary, or
