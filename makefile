@@ -4,8 +4,8 @@ TARGET ?= $(HOME)
 .PHONY: all delete
 
 all:
-	stow --target="$(TARGET)" --restow $(PACKAGES)
+	$(if $(PACKAGES),stow --target="$(TARGET)" --restow $(PACKAGES))
 	./link-agent-skills "$(TARGET)"
 
 delete:
-	stow --target="$(TARGET)" --delete $(PACKAGES)
+	$(if $(PACKAGES),stow --target="$(TARGET)" --delete $(PACKAGES))
