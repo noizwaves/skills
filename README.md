@@ -2,7 +2,7 @@
 
 Agent skills for work. The skill linker installs the skills, and Make and GNU
 Stow install any other packages. The shared `~/workspace/AGENTS.md` comes from
-[nugget](https://github.com/noizwaves/nugget).
+[ws](https://github.com/noizwaves/ws).
 
 ## Install
 
